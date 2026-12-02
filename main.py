@@ -19,7 +19,8 @@ display = font2.render("", True, (255, 255, 255)).convert_alpha()
 alpha = 255
 
 current_list = [i+random.randint(-5, 5) for i in range(100)]
-slide = "sort"
+slide = "scroll"
+scroll = 0
 
 def draw_lists():
     buffer = 80
@@ -28,9 +29,17 @@ def draw_lists():
         height = math.ceil((current_list[i] - min(current_list) + 1) * increment)
         pygame.draw.rect(screen, (155, 155, 255), (buffer + i * ((WIDTH - 2 * buffer)/len(current_list)), HEIGHT - buffer - height, math.ceil((WIDTH - 2 * buffer)/len(current_list)), height))
     pygame.draw.rect(screen, (255, 255, 255), (buffer - 5, buffer - 5, (WIDTH - 2 * buffer) + 10, (HEIGHT - 2 * buffer) + 10), 5)
+
+def draw_scroll():
+    pygame.draw.rect(screen, (255, 255, 255), (WIDTH-20, scroll, 10,60))
+    pygame.draw.circle(screen, (255,255,255), (WIDTH-15, scroll), 5)
+    pygame.draw.circle(screen, (255,255,255), (WIDTH-15, 60 + scroll), 5)
+
+def draw_rounded_square(x, y, width, height, color, curve):
+    print("hello")
     
 async def main():
-    global alpha
+    global alpha, scroll
     running = True
     while running:
         for event in pygame.event.get():
@@ -41,6 +50,14 @@ async def main():
         screen.fill((0, 0, 0))
         if slide == "sort":
             draw_lists()
+        if slide == "scroll":
+            mouse_x, mouse_y = pygame.mouse.get_pos()
+            scroll = mouse_y - 30
+            if scroll < 20:
+                scroll = 20
+            elif scroll > 640:
+                scroll = 640
+            draw_scroll()
         alpha -= 1
         if alpha < 0:
             alpha = 0
