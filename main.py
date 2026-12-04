@@ -26,8 +26,10 @@ def rescale_image(image, axis, val):
 
     if axis == "w":
         scale = val/temp_image.get_width()
-    else:
+    elif axis == "h":
         scale = val/temp_image.get_height()
+    else:
+        raise ValueError("axis must be 'w' or 'h'")
 
     temp_image = pygame.transform.smoothscale(temp_image, (int(temp_image.get_width() * scale), int(temp_image.get_height() * scale)))
 
