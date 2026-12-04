@@ -47,6 +47,7 @@ def set_image(image, axis, val):
 # images
 
 array_display = set_image("array_display.png", "w", 200)
+image_1 = set_image("image_1.png", "h", 150)
 
 # end of images
 
@@ -122,13 +123,13 @@ def choose_type():
 
     global display
     display.set_alpha(255)
-    display = large_font.render("Array Sort", True, (255, 255, 255)).convert_alpha()
 
     if mouse_hover_rect(WIDTH/2 - 300,(HEIGHT-250)/2, 250, 250):
         draw_rounded_square(WIDTH/2 - 300,(HEIGHT-250)/2, 250, 250, (125, 125, 125), 20)
     else:
         draw_rounded_square(WIDTH/2 - 300,(HEIGHT-250)/2, 250, 250, (100, 100, 100), 20)
 
+    display = large_font.render("Array Sort", True, (255, 255, 255)).convert_alpha()
     screen.blit(display,(WIDTH/2 - 250,(HEIGHT-230)/2))
     display = small_font.render("Sorts into a diagonal array", True, (255, 255, 255)).convert_alpha()
     screen.blit(display, (WIDTH/2 - 280,(HEIGHT-140)/2))
@@ -138,6 +139,12 @@ def choose_type():
         draw_rounded_square(WIDTH/2 + 50,(HEIGHT-250)/2, 250, 250, (125, 125, 125), 20)
     else:
         draw_rounded_square(WIDTH/2 + 50,(HEIGHT-250)/2, 250, 250, (100, 100, 100), 20)
+
+    display = large_font.render("Image Sort", True, (255, 255, 255)).convert_alpha()
+    screen.blit(display,(WIDTH/2 + 100,(HEIGHT-230)/2))
+    display = small_font.render("Slowly sorts each pixel", True, (255, 255, 255)).convert_alpha()
+    screen.blit(display, (WIDTH/2 + 80,(HEIGHT-140)/2))
+    screen.blit(image_1, (WIDTH/2 + 115,(HEIGHT-80)/2))
 
 async def main():
 
