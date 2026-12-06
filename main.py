@@ -22,7 +22,7 @@ small_font = pygame.font.SysFont(None, 25)
 
 display = small_font.render("", True, (255, 255, 255)).convert_alpha()
 alpha = 255
-sort = "Bubble Sort"
+sort = None
 type = None
 click = 0
 count = 100
@@ -31,8 +31,9 @@ temp2 = 0
 checking = 0
 check_id = 0
 paused = 0
-fps = 600
+fps = 60
 skip = 1
+temp3 = 0
 
 def rescale_image(image, axis, val):
 
@@ -58,24 +59,39 @@ def set_image(image, axis, val):
 
     return temp_image
 
+def draw_image(image, coord):
+
+    if image == "Bubble Sort":
+        screen.blit(bubble_sort, coord)
+
+    if image == "Cocktail Shaker Sort":
+        screen.blit(cocktail_sort, coord)
+
+    if image == "Selection Sort":
+        screen.blit(selection_sort_image, coord)
+
 # images
 
 array_display = set_image("array_display.png", "w", 200)
 image_1 = set_image("image_1.png", "h", 150)
-bubble_sort = set_image("bubble.png", "h", 80)
+bubble_sort = set_image("bubble.png", "h", 100)
+cocktail_sort = set_image("cocktail.png", "h", 100)
+selection_sort_image = set_image("selection_sort.png", "h", 100)
 
 # end of images
 
 current_list = [i for i in range(count)]
 fade = [0 for i in range(count)]
-slide = "sort"
+slide = "scroll"
 scroll = 0
-sorts = ["Bubble Sort", "Cocktail Shaker Sort"]
-best_case = ["O(n)", "O(n)"]
-worst_case = ["O(n^2)", "O(n^2)"]
+sorts = ["Bubble Sort", "Cocktail Shaker Sort", "Selection Sort"]
+best_case = ["O(n)", "O(n)", "O(n^2)"]
+worst_case = ["O(n^2)", "O(n^2)", "O(n^2)"]
 
 def draw_lists():
-    global display, slide, paused, current_list, click, checking
+
+    global display, slide, paused, current_list, click, checking, temp1, temp2, temp3
+
     mouse_x, mouse_y = pygame.mouse.get_pos()
     dist = ((mouse_x - WIDTH/2)**2 + (mouse_y - (HEIGHT - 35))**2)
     pygame.draw.circle(screen, (55,55,55), (WIDTH/2, HEIGHT - 35), 30)
@@ -85,6 +101,9 @@ def draw_lists():
         if click == "click":
             if paused == 0:
                 paused = 1
+                temp1 = 0
+                temp2 = 0
+                temp3 = 0
             else:
                 paused = 0
 
@@ -236,7 +255,7 @@ def draw_options(r, c):
                 screen.blit(display,(20 + i * 220 + 10, 20 - (scroll - 20) + (220*  i2) + 55))
                 display = small_font.render(worst_case[id], True, (255, 255, 255)).convert_alpha()
                 screen.blit(display,(20 + i * 220 + 10, 20 - (scroll - 20) + (220*  i2) + 70))
-                screen.blit(bubble_sort, (20 + i * 220 + 10, 20 - (scroll - 20) + (220*  i2) + 85))
+                draw_image(sorts[id], (20 + i * 220 + 25, 20 - (scroll - 20) + (220*  i2) + 90))
 
 def mouse_hover_rect(x, y, width, height):
 
@@ -261,7 +280,8 @@ def fade_list():
 def cocktail_tick():
 
     global temp1, fade, checking, check_id, temp2
-
+    if temp1 == 0 and temp2 == 0:
+        temp1 = 1
     if temp2 == 1:
         swapped = 0
         if current_list[temp1] > current_list[temp1 + 1]:
@@ -300,6 +320,29 @@ def cocktail_tick():
             else:
                 checking = 1
                 check_id = 0
+
+def selection_sort_tick():
+
+    global temp1, temp2, temp3,  current_list, checking, check_id
+
+    if temp2 == 0:
+        temp2 = len(current_list) - 1
+    temp1 += 1
+    fade[temp1] = 100
+    if current_list[temp1] > current_list[temp3]:
+        temp3 = temp1
+
+    
+    if temp1 == len(current_list) - 1 or temp1 == temp2:
+        current_list[temp2], current_list[temp3]  = current_list[temp3], current_list[temp2]
+        fade[temp2] = 100
+        temp2 -= 1
+        if temp2 == 0:
+            checking = 1
+            check_id = 0
+        temp1 = 0
+        temp3 = 0
+
 
 def choose_type():
 
@@ -353,6 +396,8 @@ def run_sort():
         bubble_sort_tick()
     elif sort == "Cocktail Shaker Sort":
         cocktail_tick()
+    elif sort == "Selection Sort":
+        selection_sort_tick()
 
 async def main():
 
@@ -397,7 +442,7 @@ async def main():
 
             draw_rounded_square(WIDTH-23, 12, 16,HEIGHT-24,(155,155,155), 8)
             draw_scroll()
-            draw_options(1, 2)
+            draw_options(1, 3)
 
         elif slide == "choose":
             choose_type()
