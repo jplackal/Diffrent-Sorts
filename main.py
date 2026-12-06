@@ -101,11 +101,11 @@ def draw_lists():
         if click == "click":
             if paused == 0:
                 paused = 1
-                temp1 = 0
-                temp2 = 0
-                temp3 = 0
             else:
                 paused = 0
+            temp1 = 0
+            temp2 = 0
+            temp3 = 0
 
     if paused == 1:
         pygame.draw.polygon(screen, (255,255,255), ((WIDTH/2-10, HEIGHT - 55), (WIDTH/2-10, HEIGHT - 15), (WIDTH/2+15, HEIGHT - 35)))
