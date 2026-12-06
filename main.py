@@ -22,14 +22,17 @@ small_font = pygame.font.SysFont(None, 25)
 
 display = small_font.render("", True, (255, 255, 255)).convert_alpha()
 alpha = 255
-sort = None
+sort = "Bubble Sort"
 type = None
 click = 0
 count = 100
 temp1 = 0
+temp2 = 0
 checking = 0
 check_id = 0
 paused = 0
+fps = 600
+skip = 1
 
 def rescale_image(image, axis, val):
 
@@ -59,19 +62,46 @@ def set_image(image, axis, val):
 
 array_display = set_image("array_display.png", "w", 200)
 image_1 = set_image("image_1.png", "h", 150)
+bubble_sort = set_image("bubble.png", "h", 80)
 
 # end of images
 
 current_list = [i for i in range(count)]
 fade = [0 for i in range(count)]
-slide = "scroll"
+slide = "sort"
 scroll = 0
 sorts = ["Bubble Sort", "Cocktail Shaker Sort"]
 best_case = ["O(n)", "O(n)"]
 worst_case = ["O(n^2)", "O(n^2)"]
 
 def draw_lists():
-    global display, slide
+    global display, slide, paused, current_list, click, checking
+    mouse_x, mouse_y = pygame.mouse.get_pos()
+    dist = ((mouse_x - WIDTH/2)**2 + (mouse_y - (HEIGHT - 35))**2)
+    pygame.draw.circle(screen, (55,55,55), (WIDTH/2, HEIGHT - 35), 30)
+
+    if dist < 30**2:
+        pygame.draw.circle(screen, (100,100,100), (WIDTH/2, HEIGHT - 35), 30)
+        if click == "click":
+            if paused == 0:
+                paused = 1
+            else:
+                paused = 0
+
+    if paused == 1:
+        pygame.draw.polygon(screen, (255,255,255), ((WIDTH/2-10, HEIGHT - 55), (WIDTH/2-10, HEIGHT - 15), (WIDTH/2+15, HEIGHT - 35)))
+    else:
+        pygame.draw.rect(screen, (255,255,255),(WIDTH/2-10, HEIGHT - 55, 20, 5))
+        pygame.draw.rect(screen, (255,255,255),(WIDTH/2-10, HEIGHT - 25, 20, 5))
+
+    dist = ((mouse_x - WIDTH/2 - 65)**2 + (mouse_y - (HEIGHT - 35))**2)
+    pygame.draw.circle(screen, (55,55,55), (WIDTH/2 + 65, HEIGHT - 35), 30)
+    if dist < 30**2:
+        pygame.draw.circle(screen, (100,100,100), (WIDTH/2 + 65, HEIGHT - 35), 30)
+        if click == "click":
+            paused = 1
+            checking = 0
+            current_list = shuffle(current_list)
 
     if mouse_hover_rect(20, 20, 60, 40):
         pygame.draw.polygon(screen, (255, 255, 255), ((40, 20), (20, 40), (40, 60), (40, 50), (80, 50), (80, 30), (40, 30)))
@@ -206,6 +236,7 @@ def draw_options(r, c):
                 screen.blit(display,(20 + i * 220 + 10, 20 - (scroll - 20) + (220*  i2) + 55))
                 display = small_font.render(worst_case[id], True, (255, 255, 255)).convert_alpha()
                 screen.blit(display,(20 + i * 220 + 10, 20 - (scroll - 20) + (220*  i2) + 70))
+                screen.blit(bubble_sort, (20 + i * 220 + 10, 20 - (scroll - 20) + (220*  i2) + 85))
 
 def mouse_hover_rect(x, y, width, height):
 
@@ -227,9 +258,52 @@ def fade_list():
 
         fade[id] = i
 
+def cocktail_tick():
+
+    global temp1, fade, checking, check_id, temp2
+
+    if temp2 == 1:
+        swapped = 0
+        if current_list[temp1] > current_list[temp1 + 1]:
+            current_list[temp1 + 1], current_list[temp1] = current_list[temp1], current_list[temp1 + 1]
+            swapped = 1
+
+        if swapped == 1:
+            fade[temp1 + 1] = 100
+
+        temp1 += 1
+        if temp1 == len(current_list) - 1:
+            temp2 = 0
+
+        if swapped == 0:
+            if not shallow_check(current_list):
+                cocktail_tick()
+            else:
+                checking = 1
+                check_id = 0
+    else:
+        swapped = 0
+        if current_list[temp1] < current_list[temp1 - 1]:
+            current_list[temp1 - 1], current_list[temp1] = current_list[temp1], current_list[temp1 - 1]
+            swapped = 1
+
+        if swapped == 1:
+            fade[temp1 - 1] = 100
+
+        temp1 -= 1
+        if temp1 == 0:
+            temp2 = 1
+
+        if swapped == 0:
+            if not shallow_check(current_list):
+                cocktail_tick()
+            else:
+                checking = 1
+                check_id = 0
+
 def choose_type():
 
-    global display, sort, slide, type, click, current_list, fade
+    global display, sort, slide, type, click, current_list, fade, paused
 
     if mouse_hover_rect(20, 20, 60, 40):
         pygame.draw.polygon(screen, (255, 255, 255), ((40, 20), (20, 40), (40, 60), (40, 50), (80, 50), (80, 30), (40, 30)))
@@ -248,8 +322,8 @@ def choose_type():
             slide = "sort"
             type = "Array"
             current_list = [i for i in range(count)]
-            current_list = shuffle(current_list)
             fade = [0 for i in range(count)]
+            paused = 1
     else:
         draw_rounded_square(WIDTH/2 - 300,(HEIGHT-250)/2, 250, 250, (100, 100, 100), 20)
 
@@ -261,7 +335,7 @@ def choose_type():
 
     if mouse_hover_rect(WIDTH/2 + 50,(HEIGHT-250)/2, 250, 250):
         draw_rounded_square(WIDTH/2 + 50,(HEIGHT-250)/2, 250, 250, (125, 125, 125), 20)
-        if pygame.mouse.get_pressed()[0]:
+        if pygame.mouse.get_pressed()[0] and False:
             slide = "sort"
             type = "Image"
     else:
@@ -273,9 +347,16 @@ def choose_type():
     screen.blit(display, (WIDTH/2 + 80,(HEIGHT-140)/2))
     screen.blit(image_1, (WIDTH/2 + 115,(HEIGHT-80)/2))
 
+def run_sort():
+
+    if sort == "Bubble Sort":
+        bubble_sort_tick()
+    elif sort == "Cocktail Shaker Sort":
+        cocktail_tick()
+
 async def main():
 
-    global alpha, scroll
+    global alpha, scroll, fps, paused
     running = True
 
     while running:
@@ -294,12 +375,15 @@ async def main():
 
         if slide == "sort":
             draw_lists()
-            if paused == 0:
-                if not checking:
-                    bubble_sort_tick()
-                else:
-                    if checking == 1:
-                        deep_check()
+            for i in range(skip):
+                if paused == 0:
+                    if not checking:
+                        run_sort()
+                        fade_list()
+            if checking == 1:
+                deep_check()
+            fade_list()
+                
 
         elif slide == "scroll":
             mouse_x, mouse_y = pygame.mouse.get_pos()
@@ -318,7 +402,6 @@ async def main():
         elif slide == "choose":
             choose_type()
 
-        fade_list()
 
         alpha -= 1
         if alpha < 0:
@@ -326,7 +409,7 @@ async def main():
         display.set_alpha(alpha)
 
         pygame.display.flip()
-        clock.tick(60)
+        clock.tick(fps)
         await asyncio.sleep(0)
 
 asyncio.run(main())
