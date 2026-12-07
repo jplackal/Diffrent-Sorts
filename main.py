@@ -426,9 +426,13 @@ def cocktail_tick():
                 check_id = 0
             else:
                 right_bound -= 1
-                direction = -1
-                temp1 = right_bound
-                pass_swapped = 0
+                if left_bound >= right_bound:
+                    checking = 1
+                    check_id = 0
+                else:
+                    direction = -1
+                    temp1 = right_bound-1
+                    pass_swapped = 0
 
     else:
         if current_list[temp1] > current_list[temp1+1]:
@@ -438,19 +442,19 @@ def cocktail_tick():
 
         temp1 -= 1
 
-        if temp1 <= left_bound:
+        if temp1 < left_bound:
             if pass_swapped == 0:
                 checking = 1
                 check_id = 0
             else:
                 left_bound += 1
-                direction = 1
-                temp1 = left_bound
-                pass_swapped = 0
-
-        if left_bound >= right_bound:
-            checking = 1
-            check_id = 0
+                if left_bound >= right_bound:
+                    checking = 1
+                    check_id = 0
+                else:
+                    direction = 1
+                    temp1 = left_bound
+                    pass_swapped = 0
 
 def selection_sort_tick():
 
